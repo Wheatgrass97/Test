@@ -1,0 +1,34 @@
+name: Feature Branch Push Notification
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+      - 'feature-*'
+
+jobs:
+  send-email:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Gmail Notification
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.GMAIL_USERNAME }}
+          password: ${{ secrets.GMAIL_APP_PASSWORD }}
+          subject: "GitHub Push: ${{ github.ref_name }}"
+          to: ${{ secrets.NOTIFICATION_EMAIL }}
+          from: GitHub Notifications
+          body: |
+            Someone pushed code to a feature branch.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Pushed by: ${{ github.actor }}
+            Commit: ${{ github.sha }}
+
+            View changes:
+            https://github.com/${{ github.repository }}/commit/${{ github.sha }}
